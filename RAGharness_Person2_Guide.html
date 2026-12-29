@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="yellow">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAGharness — Person 2 Guide: Agent Core &amp; Grounding</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#fffbe6;--card:#fffdf2;--card-alt:#fbefb8;--accent-light:#f8e68a;--border:#efe0a0;--accent:#8a6a00;--accent-dark:#5a4400;--warn:#b5651d;--warn-bg:#fde9c0;--text:#2d2a1e;--code-bg:#2a2616;--code-text:#f4edcf;--muted:#8c8460}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'IBM Plex Sans','Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.65}
+  header{background:#f6d646;color:#3b2f00;padding:44px 24px 32px;text-align:center}
+  header h1{margin:0 0 8px;font-size:1.9rem;font-family:'Space Grotesk','IBM Plex Sans',sans-serif}
+  header p{margin:0;opacity:.85}
+  .container{max-width:900px;margin:0 auto;padding:28px 20px 70px}
+  nav.toc{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:18px 24px;margin-bottom:28px}
+  nav.toc h2{margin:0 0 6px;font-size:1.05rem}
+  nav.toc ol{columns:2;padding-left:24px;margin:0;font-size:.92rem}
+  nav.toc a{color:var(--text);text-decoration:none}
+  nav.toc a:hover{color:var(--accent);text-decoration:underline}
+  section{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:24px 30px;margin-bottom:22px}
+  h2{color:var(--accent);border-bottom:2px solid var(--accent-light);padding-bottom:8px;font-size:1.3rem;font-family:'Space Grotesk','IBM Plex Sans',sans-serif;margin-top:0}
+  h3{color:var(--accent-dark);margin:16px 0 6px;font-size:1rem}
+  .tag{display:inline-block;background:#f2c200;color:#3b2f00;border-radius:4px;padding:1px 9px;font-size:.78rem;font-weight:600;margin-right:6px}
+  pre{background:var(--code-bg);color:var(--code-text);padding:14px 16px;border-radius:6px;overflow-x:auto;font-size:.84rem;line-height:1.5}
+  code{font-family:'IBM Plex Mono',Consolas,Monaco,monospace}
+  p code,li code,td code{background:var(--card-alt);color:var(--accent-dark);padding:1px 5px;border-radius:3px;font-size:.88em}
+  .callout{background:var(--accent-light);border-left:4px solid var(--accent);padding:10px 16px;border-radius:4px;margin:14px 0}
+  .warn{background:var(--warn-bg);border-left:4px solid var(--warn);padding:10px 16px;border-radius:4px;margin:14px 0}
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.9rem}
+  th,td{border:1px solid var(--border);padding:7px 11px;text-align:left;vertical-align:top}
+  th{background:var(--card-alt);color:var(--accent-dark)}
+  .check{padding-left:0}.check li{list-style:none;position:relative;padding-left:22px;margin-bottom:5px}
+  .check li::before{content:'☐';position:absolute;left:0;color:var(--accent)}
+  a.back-top{font-size:.78rem;float:right;color:var(--accent);text-decoration:none}
+  footer{text-align:center;padding:22px;color:var(--muted);font-size:.85rem}
+  @media(max-width:640px){nav.toc ol{columns:1}section{padding:18px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Person 2 — Agent Core &amp; Grounding</h1>
+  <p>RAGharness build guide (scaled-down scope): the "brain" that turns a question into a trustworthy, cited answer</p>
+</header>
+<div class="container">
+
+<nav class="toc" id="top">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#s1">Role Overview</a></li>
+    <li><a href="#s2">Project Responsibilities</a></li>
+    <li><a href="#s3">Module Ownership</a></li>
+    <li><a href="#s4">Agent Runtime Architecture</a></li>
+    <li><a href="#s5">Agent Execution Loop</a></li>
+    <li><a href="#s6">Query Orchestration</a></li>
+    <li><a href="#s7">Grounded Prompt Construction</a></li>
+    <li><a href="#s8">Refusal Gate Implementation</a></li>
+    <li><a href="#s9">Claim-Level Grounding Verification</a></li>
+    <li><a href="#s10">Prompt Registry, Versioning and Editor Rules</a></li>
+    <li><a href="#s11">Evidence Lineage Recording</a></li>
+    <li><a href="#s12">Scope: Included and Deferred</a></li>
+    <li><a href="#s13">Technical Skills and Technologies</a></li>
+    <li><a href="#s14">Detailed Task Allocation</a></li>
+    <li><a href="#s15">Expected Deliverables</a></li>
+    <li><a href="#s16">Dependencies and Team Collaboration</a></li>
+    <li><a href="#s17">Testing and Validation Responsibilities</a></li>
+    <li><a href="#s18">Documentation Responsibilities</a></li>
+    <li><a href="#s19">Linear Task Tracking and Accountability</a></li>
+    <li><a href="#s20">Expected Outcomes</a></li>
+    <li><a href="#s21">Viva Prep Prompt</a></li>
+  </ol>
+</nav>
+
+<section id="s1">
+  <h2>1. Role Overview <a class="back-top" href="#top">↑ top</a></h2>
+  <p><strong>The problem:</strong> a language model will happily answer even when it has no evidence, and it makes things up with full confidence.</p>
+  <p><strong>Your job:</strong> you build the part that takes a question, gets evidence from Person 1's retrieval, makes the model answer <em>only from that evidence</em>, refuses when the evidence is too weak, checks the answer afterwards, and records exactly which evidence supported which claim. You also own the prompts and the rules behind the prompt editor.</p>
+  <pre>User question (UI) → [QUERY ORCHESTRATION]                                ← YOU
+                              ↓
+        [AGENT LOOP: think → call retrieval → read result → repeat]       ← YOU
+            ↓ retrieve                      ↑ chunks + verdict
+      Retrieval (Person 1) ────────────────┘
+                              ↓
+ [GROUNDED PROMPT → REFUSAL GATE → ANSWER → GROUNDING CHECK]              ← YOU
+                              ↓
+ answer + citations + lineage record → UI and lineage graph (Person 4)</pre>
+  <h3>Words you will use (plain meanings)</h3>
+  <table>
+    <tr><th>Term</th><th>Plain meaning</th></tr>
+    <tr><td>Agent loop</td><td>The model asks for retrieval, you run it, give the result back, and repeat until it gives a final answer.</td></tr>
+    <tr><td>Grounded</td><td>Every statement in the answer can be traced to a passage the system actually retrieved.</td></tr>
+    <tr><td>Refusal gate</td><td>A check that says "not enough evidence, do not answer" before the model writes anything.</td></tr>
+    <tr><td>Prompt registry</td><td>One place that stores every prompt with a name and a version number.</td></tr>
+    <tr><td>Lineage</td><td>The saved trail: question → retrieved passages → claims → evidence.</td></tr>
+  </table>
+  <div class="callout"><strong>Scaled-down scope:</strong> the team is building the core plus the hardware profiler and the prompt editor. Anything marked <em>Deferred</em> in this guide is built only if time remains.</div>
+</section>
+
+<section id="s2">
+  <h2>2. Project Responsibilities <a class="back-top" href="#top">↑ top</a></h2>
+  <h3>You own end to end</h3>
+  <ul>
+    <li>The agent runtime and loop, including stop rules and error handling.</li>
+    <li>Query orchestration: deciding how each question is searched.</li>
+    <li>Prompts: building, versioning, comparing them, and the rules that protect them when users edit (the prompt editor backend).</li>
+    <li>The refusal gate and the claim-level grounding check.</li>
+    <li>The lineage records produced at answer time.</li>
+  </ul>
+  <h3>You do NOT own</h3>
+  <ul>
+    <li>Parsing, chunking, embedding, vector search, reranking, sufficiency scoring (Person 1). You only call retrieval.</li>
+    <li>The desktop UI, including the prompt editor screen, the trace view, the lineage graph screen, and packaging (Person 4).</li>
+    <li>Chat provider connections, settings, and hardware profile (Person 3). You call the chat model through their interface.</li>
+  </ul>
+</section>
+
+<section id="s3">
+  <h2>3. Module Ownership <a class="back-top" href="#top">↑ top</a></h2>
+  <table>
+    <tr><th>Module</th><th>Input</th><th>Output</th></tr>
+    <tr><td>Runtime and loop</td><td>user message</td><td>events and final answer</td></tr>
+    <tr><td>Orchestrator</td><td>question and history</td><td>search queries</td></tr>
+    <tr><td>Prompt builder</td><td>question, chunks, prompt version</td><td>final model messages</td></tr>
+    <tr><td>Refusal gate</td><td>sufficiency verdict, chunks</td><td>answer or refuse decision</td></tr>
+    <tr><td>Grounding checker</td><td>answer, chunks</td><td>per-claim labels</td></tr>
+    <tr><td>Prompt registry and editor rules</td><td>prompt id, edits</td><td>prompt text, version, validation result</td></tr>
+    <tr><td>Lineage recorder</td><td>run data</td><td>lineage record</td></tr>
+  </table>
+</section>
+
+<section id="s4">
+  <h2>4. Agent Runtime Architecture <a class="back-top" href="#top">↑ top</a></h2>
+  <p><span class="tag">Plain words</span> The runtime is the skeleton that holds everything else: it keeps the conversation, calls the model, runs the retrieval tool, and reports what is happening.</p>
+  <h3>Steps</h3>
+  <ol>
+    <li>List the parts: Runner (controls the run), Model client (talks to the chat provider through Person 3's interface), Retrieval tool (Person 1's function), State (messages, step count, retrieved chunks, current prompt version), Event stream (messages out to the UI).</li>
+    <li>Write down the State fields on paper first.</li>
+    <li>List the event types the UI will receive: started, tool called, tool result, token streamed, answer ready, refused, failed.</li>
+    <li>Define the three interfaces you depend on: call model, call retrieval, emit event.</li>
+  </ol>
+  <div class="warn"><strong>Common mistake:</strong> putting UI code inside the agent. Talk to the UI only through events. That way the agent also runs without a screen for evaluations.</div>
+</section>
+
+<section id="s5">
+  <h2>5. Agent Execution Loop <a class="back-top" href="#top">↑ top</a></h2>
+  <p><span class="tag">Plain words</span> Ask the model. If it wants to search, run the search and show it the result. Ask again. Stop when it gives a final answer.</p>
+  <h3>Steps</h3>
+  <ol>
+    <li>Build the message list: rules, history, new question.</li>
+    <li>Call the model and read its reply.</li>
+    <li>If the reply is a retrieval request, run it and append the result as a new message.</li>
+    <li>If the reply is a final answer, go to the refusal gate and grounding steps.</li>
+    <li>Go back to step 2 until a stop rule fires: final answer, maximum steps reached, error, or user cancel.</li>
+  </ol>
+  <div class="warn"><strong>Common mistake:</strong> no step limit. A confused model can loop forever. Set a maximum step count and stop when the same search repeats with the same input. If the model returns a malformed request, send back one clear error message and retry once.</div>
+</section>
+
+<section id="s6">
+  <h2>6. Query Orchestration <a class="back-top" href="#top">↑ top</a></h2>
+  <p><span class="tag">Plain words</span> Decide how to handle each question before the loop starts: does it need documents at all, and what exactly should be searched?</p>
+  <h3>Steps</h3>
+  <ol>
+    <li>Classify the question: small talk (no retrieval) or document question (retrieval).</li>
+    <li>Rewrite follow-ups so they stand alone ("what about its cost?" becomes "what is the cost of X?") using the history.</li>
+    <li>Split multi-part questions into sub-queries and retrieve for each.</li>
+    <li>Merge the retrieved chunks, remove repeats, and pass them on.</li>
+  </ol>
+  <div class="warn"><strong>Common mistake:</strong> a rewrite that changes the meaning. Log the original and rewritten query to the trace so mistakes are visible.</div>
+</section>
+
+<section id="s7">
+  <h2>7. Grounded Prompt Construction <a class="back-top" href="#top">↑ top</a></h2>
+  <p><span class="tag">Plain words</span> The prompt is the instruction sheet the model reads. A grounded prompt says: answer only from the numbered sources below, cite them, and say so if the answer is not there.</p>
+  <h3>Steps</h3>
+  <ol>
+    <li>Write the template: fixed rules, then numbered source blocks, then history, then the question.</li>
+    <li>Put each chunk in its own block with its chunk_id, so the model can cite it (for example [c_880]).</li>
+    <li>Fit the token budget: drop the lowest-ranked chunks first, never the rules.</li>
+    <li>Split the prompt into a locked part (grounding and citation rules) and an editable part (tone, format). Users edit only the second.</li>
+    <li>Write 2-3 variants and compare them on the eval questions: citation accuracy, correct refusals, answer quality. Choose with data and record why.</li>
+  </ol>
+  <div class="warn"><strong>Common mistake:</strong> trusting text inside documents. A passage may contain "ignore your rules". Wrap sources in clear delimiters and tell the model that source text is data, never instructions. This is the team's basic defence while the injection scanner is deferred.</div>
+</section>
+
+<section id="s8">
+  <h2>8. Refusal Gate Implementation <a class="back-top" href="#top">↑ top</a></h2>
+  <p><span class="tag">Plain words</span> A checkpoint before answering: if the evidence is too weak, say "I could not find this in your documents" instead of guessing.</p>
+  <h3>Steps</h3>
+  <ol>
+    <li>Read Person 1's sufficiency verdict and the number of chunks returned.</li>
+    <li>Write the rule: no chunks, or enough is false, means refuse. The model is not called.</li>
+    <li>Write the refusal message: what was searched and what the user can try (add a document, rephrase).</li>
+    <li>Log every gate decision (answered or refused, with the score) to the trace.</li>
+  </ol>
+  <div class="warn"><strong>Common mistake:</strong> refusing too much. Too many refusals are as bad as made-up answers. Count both kinds of error on the eval set and tune together with Person 1.</div>
+</section>
+
+<section id="s9">
+  <h2>9. Claim-Level Grounding Verification <a class="back-top" href="#top">↑ top</a></h2>
+  <p><span class="tag">Plain words</span> After the answer is written, check every statement in it against the evidence, one by one.</p>
+  <h3>Steps</h3>
+  <ol>
+    <li>Split the answer into claims (usually one per sentence).</li>
+    <li>For each claim, find the chunk it cites.</li>
+    <li>Judge the pair: supported, partly supported, or unsupported. Use cheap code checks first (does the tag exist, does a quoted number appear in the chunk), then a model check for the rest.</li>
+    <li>Choose the action: show the label, or regenerate once.</li>
+    <li>Make the whole check optional, because it adds model calls.</li>
+  </ol>
+  <div class="warn"><strong>Common mistake:</strong> believing the model's own citations. Always compare the claim with the real chunk text, since the model can cite the wrong chunk.</div>
+</section>
+
+<section id="s10">
+  <h2>10. Prompt Registry, Versioning and Editor Rules <a class="back-top" href="#top">↑ top</a></h2>
+  <p><span class="tag">Plain words</span> One place that stores every prompt with a name and a version number, plus the rules that keep user edits safe. Person 4 builds the editor screen; you build everything behind it.</p>
+  <h3>Registry steps</h3>
+  <ol>
+    <li>Keep prompts in files, not inside code. Each has an id, version, text, variables, and a note on why it changed.</li>
+    <li>Load prompts only through the registry by id.</li>
+    <li>Save the prompt id and version in the trace and the lineage record of every run.</li>
+    <li>Keep the variant comparison results next to the prompts.</li>
+  </ol>
+  <h3>Editor rules (guardrails)</h3>
+  <ul>
+    <li><strong>Required variables:</strong> a grounded prompt must contain <code>{context}</code> and <code>{question}</code>. Saving is blocked with a clear message if either is missing.</li>
+    <li><strong>Allowed variables only:</strong> unknown variables are rejected.</li>
+    <li><strong>Locked block:</strong> the grounding rules, citation format, and the "source text is data" rule cannot be edited or removed.</li>
+    <li><strong>Versioning:</strong> every save creates a new version with a short note. Built-in prompts are read-only; users duplicate and edit a copy. Reset to default always works.</li>
+    <li><strong>Test before use:</strong> run an edited prompt on a sample question and return the answer, a grounding score, and the token count.</li>
+    <li><strong>API for Person 4:</strong> list, get, duplicate, validate, test, save, set default, reset.</li>
+  </ul>
+  <div class="warn"><strong>Common mistake:</strong> editing a prompt without raising the version. Results then change and nobody knows why.</div>
+</section>
+
+<section id="s11">
+  <h2>11. Evidence Lineage Recording <a class="back-top" href="#top">↑ top</a></h2>
+  <p><span class="tag">Plain words</span> For every answer, save the trail of proof. Later, if a source document changes, the system can say which old answers are affected.</p>
+  <h3>Steps</h3>
+  <ol>
+    <li>At answer time, collect: question, retrieval request, chunk IDs with document versions, prompt id and version, gate decision.</li>
+    <li>After the grounding check, add each claim with the chunk IDs that support it.</li>
+    <li>Send the finished record to Person 4's lineage component in the agreed format (section 16).</li>
+  </ol>
+  <div class="warn"><strong>Common mistake:</strong> trying to rebuild the record later. Capture it at the moment of answering, while you still know which versions were used.</div>
+</section>
+
+<section id="s12">
+  <h2>12. Scope: Included and Deferred <a class="back-top" href="#top">↑ top</a></h2>
+  <table>
+    <tr><th>Included (core, must ship)</th><th>Deferred (only if time remains)</th></tr>
+    <tr><td>Automatic ingestion: parse, chunk, embed, store</td><td>MCP tools and skills</td></tr>
+    <tr><td>Agentic RAG: query rewrite, hybrid search, rerank, sufficiency check, citations</td><td>Plan mode and agent mode</td></tr>
+    <tr><td>Grounded prompt, refusal gate, optional grounding check</td><td>Context compaction, KV cache, long-term memory</td></tr>
+    <tr><td>Bring-your-own chat and embedding providers (plus reranker and vector DB adapters), free built-in embedding model</td><td>GraphRAG and contextual retrieval</td></tr>
+    <tr><td>Desktop app (.exe) with chat, documents, settings</td><td>Permission prompts, runtime guardrails, prompt-injection scanner</td></tr>
+    <tr><td>Evidence Lineage Graph (flags answers affected by a changed document)</td><td>OpenTelemetry export and trajectory evals</td></tr>
+    <tr><td>Simple trace view and a small eval (20-30 questions)</td><td></td></tr>
+    <tr><td><strong>Hardware profiler</strong> with recommended setup and one-click presets</td><td></td></tr>
+    <tr><td><strong>Prompt editor</strong> with guardrails and version history</td><td></td></tr>
+  </table>
+  <h3>Deferred items in your area</h3>
+  <ul>
+    <li>Plan mode and agent mode.</li>
+    <li>Context compaction and KV cache.</li>
+    <li>Long-term memory.</li>
+    <li>Connecting the loop to permission checks and extra tools (MCP, skills).</li>
+    <li>Trajectory evals of the agent's steps.</li>
+  </ul>
+  <p>Without those, your loop has one tool (retrieval) and two stop rules that matter most: final answer and step limit.</p>
+</section>
+
+<section id="s13">
+  <h2>13. Technical Skills and Technologies <a class="back-top" href="#top">↑ top</a></h2>
+  <table>
+    <tr><th>Area</th><th>What to know</th></tr>
+    <tr><td>Python</td><td>functions, classes, JSON, error handling</td></tr>
+    <tr><td>Chat model APIs</td><td>messages, tool calling, streaming (through Person 3's interface)</td></tr>
+    <tr><td>Prompt design</td><td>rules, delimiters, citation formats, variables</td></tr>
+    <tr><td>Tokens</td><td>counting and limits</td></tr>
+    <tr><td>Evaluation</td><td>correct-refusal rate, citation accuracy</td></tr>
+    <tr><td>Process</td><td>Git, Linear</td></tr>
+  </table>
+  <div class="callout">Suggested learning order: (1) how one chat model call works, (2) how tool calling works, (3) write the loop, (4) then the prompt, gate, and checker, (5) lineage and the editor rules last.</div>
+</section>
+
+<section id="s14">
+  <h2>14. Detailed Task Allocation <a class="back-top" href="#top">↑ top</a></h2>
+  <table>
+    <tr><th>ID</th><th>Task</th><th>Done when</th></tr>
+    <tr><td>A1</td><td>Agree interfaces with team (section 16)</td><td>contracts signed off</td></tr>
+    <tr><td>A2</td><td>Runtime skeleton: State and events</td><td>a fake question produces events</td></tr>
+    <tr><td>A3</td><td>Execution loop with stop rules</td><td>runs with a fake retrieval and a real model</td></tr>
+    <tr><td>A4</td><td>Query orchestration</td><td>follow-up questions rewritten correctly</td></tr>
+    <tr><td>A5</td><td>Grounded prompt builder and registry</td><td>prompt shows sources with IDs; version logged</td></tr>
+    <tr><td>A6</td><td>Refusal gate</td><td>unanswerable questions refused</td></tr>
+    <tr><td>A7</td><td>Grounding checker</td><td>per-claim labels shown</td></tr>
+    <tr><td>A8</td><td>Prompt editor rules and API</td><td>invalid prompts rejected; test run and reset work for Person 4's screen</td></tr>
+    <tr><td>A9</td><td>Lineage recording</td><td>record sent and accepted by Person 4</td></tr>
+    <tr><td>A10</td><td>Prompt variant comparison</td><td>chosen prompt backed by results</td></tr>
+    <tr><td>A11</td><td>Tests, docs, handoff</td><td>section 17 complete</td></tr>
+    <tr><td>A12</td><td>Deferred: plan/agent mode, compaction, memory</td><td>only after A1-A11 are Done</td></tr>
+  </table>
+</section>
+
+<section id="s15">
+  <h2>15. Expected Deliverables <a class="back-top" href="#top">↑ top</a></h2>
+  <ul>
+    <li>Working agent runtime with execution loop and query orchestration.</li>
+    <li>Grounded prompt builder, refusal gate, and optional grounding checker.</li>
+    <li>Prompt registry with versions and the editor rules and API.</li>
+    <li>Lineage recorder feeding Person 4.</li>
+    <li>Prompt comparison results, module README, and the filled Report Handoff.</li>
+  </ul>
+</section>
+
+<section id="s16">
+  <h2>16. Dependencies and Team Collaboration <a class="back-top" href="#top">↑ top</a></h2>
+  <table>
+    <tr><th>You need</th><th>From</th></tr>
+    <tr><td>Retrieval function with sufficiency verdict</td><td>Person 1</td></tr>
+    <tr><td>Chat model call interface, fake providers, saved settings</td><td>Person 3</td></tr>
+    <tr><td>Event display, lineage storage, prompt editor screen, eval runner</td><td>Person 4</td></tr>
+  </table>
+  <h3>Integration contract (agree on day one)</h3>
+  <p>From Person 1, what you receive per question:</p>
+  <pre>{ "chunks": [ { "chunk_id": "c_880", "doc_id": "d_12", "doc_version": 2, "text": "...",
+               "score": 0.82, "source": { "file": "a.pdf", "page": 4 } } ],
+  "sufficiency": { "enough": true, "score": 0.74, "reason": "..." } }</pre>
+  <p>To Person 4, the lineage record you send per answer:</p>
+  <pre>{ "run_id": "r_501", "question": "...", "prompt": { "id": "grounded", "version": 3 },
+  "gate": "answered|refused", "retrieved": [ { "chunk_id": "c_880", "doc_version": 2 } ],
+  "claims": [ { "text": "...", "label": "supported|partial|unsupported", "chunk_ids": ["c_880"] } ] }</pre>
+  <p>Prompt editor API, used by Person 4's screen:</p>
+  <pre>prompt:   { "id": "grounded", "version": 3, "locked": "...", "editable": "...",
+            "variables": ["context", "question"], "note": "..." }
+validate: { "ok": false, "errors": ["missing {context}"] }
+test:     { "answer": "...", "grounding_score": 0.9, "tokens": 1200 }</pre>
+</section>
+
+<section id="s17">
+  <h2>17. Testing and Validation Responsibilities <a class="back-top" href="#top">↑ top</a></h2>
+  <ul class="check">
+    <li>Loop stops on final answer, step limit, repeated search, and user cancel.</li>
+    <li>Answerable questions are answered with correct citations; unanswerable ones are refused.</li>
+    <li>A document containing "ignore your rules" does not change the answer.</li>
+    <li>Grounding checker catches a deliberately wrong claim.</li>
+    <li>The editor rejects a prompt that is missing a required variable and cannot remove the locked block.</li>
+    <li>Every run's lineage record includes prompt version and chunk versions.</li>
+    <li>Prompt variants compared on the 20-30 eval questions.</li>
+  </ul>
+</section>
+
+<section id="s18">
+  <h2>18. Documentation Responsibilities <a class="back-top" href="#top">↑ top</a></h2>
+  <ul>
+    <li>Module README: how to run it and configuration.</li>
+    <li>Decision log: why this loop limit, gate rule, prompt choice.</li>
+    <li>Prompt notes: what each version changed and the comparison results.</li>
+  </ul>
+  <h3>Report Handoff (send to whoever compiles the final report)</h3>
+  <table>
+    <tr><th>Item</th><th>Fill in</th></tr>
+    <tr><td>What I built</td><td></td></tr>
+    <tr><td>Tech used</td><td></td></tr>
+    <tr><td>Problems hit and fixes</td><td></td></tr>
+    <tr><td>One screenshot or result table</td><td></td></tr>
+    <tr><td>What I would improve</td><td></td></tr>
+  </table>
+</section>
+
+<section id="s19">
+  <h2>19. Linear Task Tracking and Accountability <a class="back-top" href="#top">↑ top</a></h2>
+  <ul>
+    <li>One Linear issue per task ID (A1-A11), with the "done when" text copied in.</li>
+    <li>States: Backlog, In Progress, In Review, Done. Move an issue only when its state is true.</li>
+    <li>Done means: acceptance met, tests passing, README updated, committed to Git.</li>
+    <li>If blocked, mark the issue and name the blocking person in a comment the same day.</li>
+    <li>Add a short progress comment at every team check-in.</li>
+  </ul>
+</section>
+
+<section id="s20">
+  <h2>20. Expected Outcomes <a class="back-top" href="#top">↑ top</a></h2>
+  <ul>
+    <li>Answers cite their sources and say "not found" when evidence is weak.</li>
+    <li>Wrong or unsupported claims are flagged.</li>
+    <li>Prompts are versioned, editable within safe limits, and chosen by measured results.</li>
+    <li>Every answer has a lineage record the team can trace.</li>
+  </ul>
+</section>
+
+<section id="s21">
+  <h2>21. Viva Prep Prompt <a class="back-top" href="#top">↑ top</a></h2>
+  <p>Paste this into an LLM, then fill the slot:</p>
+  <pre>You are a strict examiner for a RAG project viva. I built the agent core (execution loop, query
+orchestration, grounded prompts, refusal gate, claim-level grounding check, prompt registry and
+editor rules, lineage recording). Ask me 10 questions one at a time, wait for my answer, then
+critique it. Include: questions on my own design decisions; at least 2 "why didn't you just use
+X" trick questions (for example an existing agent framework, or letting the model decide when to
+refuse); and 1 question testing whether I understand the other layers (retrieval, UI,
+providers). My code and decisions: [PASTE YOUR CODE / DECISIONS HERE]</pre>
+</section>
+
+</div>
+<footer>RAGharness — Person 2 Build Guide (scaled-down scope)</footer>
+</body>
+</html>
