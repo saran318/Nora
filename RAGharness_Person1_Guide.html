@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="red">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAGharness — Person 1 Guide: Ingestion &amp; Retrieval Pipeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#fdf7f2;--card:#fffbf8;--card-alt:#f8e8e3;--accent-light:#f5d9d3;--border:#ecd6cf;--accent:#b5322b;--accent-dark:#7a211c;--warn:#a8792f;--warn-bg:#f8ecd0;--text:#2f2826;--code-bg:#2b2122;--code-text:#f2e4e1;--muted:#8f7b78}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Nunito Sans','Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.65}
+  header{background:var(--accent);color:#fff;padding:44px 24px 32px;text-align:center}
+  header h1{margin:0 0 8px;font-size:1.9rem;font-family:'Merriweather',Georgia,serif}
+  header p{margin:0;opacity:.85}
+  .container{max-width:900px;margin:0 auto;padding:28px 20px 70px}
+  nav.toc{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:18px 24px;margin-bottom:28px}
+  nav.toc h2{margin:0 0 6px;font-size:1.05rem}
+  nav.toc ol{columns:2;padding-left:22px;margin:0;font-size:.92rem}
+  nav.toc a{color:var(--text);text-decoration:none}
+  nav.toc a:hover{color:var(--accent);text-decoration:underline}
+  section{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:24px 30px;margin-bottom:22px}
+  h2{color:var(--accent);border-bottom:2px solid var(--accent-light);padding-bottom:8px;font-size:1.3rem;font-family:'Merriweather',Georgia,serif;margin-top:0}
+  h3{color:var(--accent-dark);margin:18px 0 6px;font-size:1rem}
+  .tag{display:inline-block;background:var(--accent);color:#fff;border-radius:4px;padding:1px 9px;font-size:.78rem;font-weight:600;margin-right:6px}
+  pre{background:var(--code-bg);color:var(--code-text);padding:14px 16px;border-radius:6px;overflow-x:auto;font-size:.84rem;line-height:1.5}
+  code{font-family:Consolas,Monaco,monospace}
+  p code,li code,td code{background:var(--card-alt);color:var(--accent-dark);padding:1px 5px;border-radius:3px;font-size:.88em}
+  .callout{background:var(--accent-light);border-left:4px solid var(--accent);padding:10px 16px;border-radius:4px;margin:14px 0}
+  .warn{background:var(--warn-bg);border-left:4px solid var(--warn);padding:10px 16px;border-radius:4px;margin:14px 0}
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.9rem}
+  th,td{border:1px solid var(--border);padding:7px 11px;text-align:left;vertical-align:top}
+  th{background:var(--card-alt);color:var(--accent-dark)}
+  .check{padding-left:0}.check li{list-style:none;position:relative;padding-left:22px;margin-bottom:5px}
+  .check li::before{content:'☐';position:absolute;left:0;color:var(--accent)}
+  a.back-top{font-size:.78rem;float:right;color:var(--accent);text-decoration:none;font-family:'Segoe UI',sans-serif}
+  footer{text-align:center;padding:22px;color:var(--muted);font-size:.85rem}
+  @media(max-width:640px){nav.toc ol{columns:1}section{padding:18px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Person 1 — Ingestion &amp; Retrieval Pipeline</h1>
+  <p>RAGharness build guide (scaled-down scope): everything between "file added" and "chunks handed to the agent"</p>
+</header>
+<div class="container">
+
+<nav class="toc" id="top">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#s1">Role Overview</a></li>
+    <li><a href="#s2">Project Responsibilities</a></li>
+    <li><a href="#s3">Module Ownership</a></li>
+    <li><a href="#s4">Document Ingestion and Parsing</a></li>
+    <li><a href="#s5">Document Chunking and Preprocessing</a></li>
+    <li><a href="#s6">Embedding Generation</a></li>
+    <li><a href="#s7">Vector Store Use and Keyword Index</a></li>
+    <li><a href="#s8">Hybrid Information Retrieval</a></li>
+    <li><a href="#s9">Reranking</a></li>
+    <li><a href="#s10">Retrieval Sufficiency Checking</a></li>
+    <li><a href="#s11">Duplicate Detection and Versioning</a></li>
+    <li><a href="#s12">Scope: Included and Deferred</a></li>
+    <li><a href="#s13">Technical Skills and Technologies</a></li>
+    <li><a href="#s14">Detailed Task Allocation</a></li>
+    <li><a href="#s15">Expected Deliverables</a></li>
+    <li><a href="#s16">Dependencies and Team Collaboration</a></li>
+    <li><a href="#s17">Testing and Validation Responsibilities</a></li>
+    <li><a href="#s18">Documentation Responsibilities</a></li>
+    <li><a href="#s19">Linear Task Tracking and Accountability</a></li>
+    <li><a href="#s20">Expected Outcomes</a></li>
+    <li><a href="#s21">Viva Prep Prompt</a></li>
+  </ol>
+</nav>
+
+<section id="s1">
+  <h2>1. Role Overview <a class="back-top" href="#top">↑ top</a></h2>
+  <p><strong>The problem:</strong> a RAG app is only as good as what it retrieves. Bad parsing, bad chunks, or the wrong passages in front of the model produce confident wrong answers.</p>
+  <p><strong>Your job:</strong> you own the knowledge base. When a user adds a document, your pipeline processes it automatically (parse, chunk, dedupe, embed, store). When the agent asks a question, your retrieval returns the best passages plus a verdict on whether they are enough to answer.</p>
+  <pre>Add file (UI) → [INGEST: parse → chunk → dedupe → embed → store]   ← YOU
+                                   ↓
+                      [vector DB + keyword index]                  ← YOU
+                                   ↓
+Question → Agent core → [RETRIEVE: hybrid → rerank → sufficiency]  ← YOU
+                                   ↓
+        chunks + verdict → Agent core → answer with citations → UI</pre>
+  <div class="callout"><strong>Why it matters:</strong> everything the team promises (citations, grounding, refusal gate, lineage graph) depends on clean chunks with stable IDs. Your output is their input.</div>
+  <div class="callout"><strong>Scaled-down scope:</strong> the team is building the core plus the hardware profiler and the prompt editor. Anything marked <em>Deferred</em> in this guide is built only if time remains.</div>
+</section>
+
+<section id="s2">
+  <h2>2. Project Responsibilities <a class="back-top" href="#top">↑ top</a></h2>
+  <h3>You own end to end</h3>
+  <ul>
+    <li>Automatic ingestion: parsing, preprocessing, chunking, duplicate detection, embedding, storage.</li>
+    <li>The embedding interface and the free built-in local embedding model, plus the keyword index and how the pipeline uses the vector store.</li>
+    <li>Retrieval: hybrid search, calling the reranker, and the sufficiency verdict.</li>
+    <li>Stable chunk and document IDs with version and source metadata.</li>
+  </ul>
+  <h3>You do NOT own</h3>
+  <ul>
+    <li>Desktop UI, AppService, trace view, evidence panel, lineage graph, packaging, evaluation runner (Person 4).</li>
+    <li>Agent loop, prompts, prompt editor rules, refusal gate, grounding check, lineage recording (Person 2).</li>
+    <li>Chat provider, external embedding provider, reranker provider, vector DB adapters, hardware profiler, presets, fake providers (Person 3). You use them through the shared interfaces.</li>
+  </ul>
+</section>
+
+<section id="s3">
+  <h2>3. Module Ownership <a class="back-top" href="#top">↑ top</a></h2>
+  <table>
+    <tr><th>Module</th><th>Input</th><th>Output</th></tr>
+    <tr><td>Parser</td><td>file path</td><td>structured text, tables, page map</td></tr>
+    <tr><td>Chunker</td><td>parsed document</td><td>chunks with offsets</td></tr>
+    <tr><td>Deduplicator</td><td>file or chunks</td><td>keep, skip, or new-version decision</td></tr>
+    <tr><td>Embedder (built-in model and interface)</td><td>chunk text</td><td>vectors plus model and dimension info</td></tr>
+    <tr><td>Keyword index</td><td>chunk text</td><td>BM25-style search</td></tr>
+    <tr><td>Store use (through Person 3's adapter)</td><td>vectors and metadata</td><td>stored and searchable collection</td></tr>
+    <tr><td>Retriever</td><td>query</td><td>ranked chunks</td></tr>
+    <tr><td>Rerank call (through Person 3's reranker)</td><td>query and candidates</td><td>re-ordered top chunks</td></tr>
+    <tr><td>Sufficiency checker</td><td>query and top chunks</td><td>enough or not, with a reason</td></tr>
+  </table>
+</section>
+
+<section id="s4">
+  <h2>4. Document Ingestion and Parsing <a class="back-top" href="#top">↑ top</a></h2>
+  <p><span class="tag">Module</span> Turn any supported file into clean structured text, automatically on add.</p>
+  <ul>
+    <li>Define supported types (PDF, DOCX, TXT, MD at minimum) and reject others with a clear message.</li>
+    <li>Use Docling to extract text, headings, tables, and page numbers. Keep a lighter fallback parser for plain PDFs.</li>
+    <li>Run ingestion in the background and emit status events (parsing, chunking, embedding, stored, failed).</li>
+    <li>Handle failures per file so one bad document never stops a batch.</li>
+  </ul>
+  <div class="warn"><strong>Gotcha:</strong> Docling downloads models on first run and is slow on CPU. Scanned PDFs need OCR. Decide early how the first-run download works inside the packaged exe.</div>
+</section>
+
+<section id="s5">
+  <h2>5. Document Chunking and Preprocessing <a class="back-top" href="#top">↑ top</a></h2>
+  <p><span class="tag">Module</span> Split documents into passages that are small enough to retrieve and large enough to make sense.</p>
+  <ul>
+    <li>Clean text: strip headers, footers, repeated page furniture, broken hyphenation.</li>
+    <li>Chunk along document structure (headings, paragraphs) first, then by size with overlap.</li>
+    <li>Keep each table whole or split by row groups with the header repeated.</li>
+    <li>Store page number, character offsets, heading path, and document version on every chunk.</li>
+  </ul>
+  <div class="warn"><strong>Gotcha:</strong> chunk size and overlap change retrieval quality more than most model choices. Tune them against the eval questions, not by feel.</div>
+</section>
+
+<section id="s6">
+  <h2>6. Embedding Generation <a class="back-top" href="#top">↑ top</a></h2>
+  <p><span class="tag">Module</span> One embedding interface, many providers, and a free built-in model so the app works with no paid service.</p>
+  <ul>
+    <li>Define a provider interface: embed a batch of texts, report model name and vector dimension.</li>
+    <li>Build the built-in small model as the free local provider: choose the model (for example bge-small or MiniLM), run it on CPU, and decide whether it is bundled or downloaded on first run.</li>
+    <li>External API providers are built by Person 3 against your interface.</li>
+    <li>Compute embeddings in your code and pass the vectors to the database. Never use the database's own built-in embedder, or the stores stop being swappable.</li>
+    <li>Batch requests, retry on rate limits, and report progress. Record which provider and model produced every vector.</li>
+  </ul>
+  <div class="warn"><strong>Gotcha:</strong> vectors from different models are not comparable and may differ in dimension. Keep one collection per (provider, model) and re-embed when the user switches. The built-in model also adds size to the exe.</div>
+</section>
+
+<section id="s7">
+  <h2>7. Vector Store Use and Keyword Index <a class="back-top" href="#top">↑ top</a></h2>
+  <p><span class="tag">Module</span> The user picks the vector store; the rest of the app never knows which.</p>
+  <ul>
+    <li>Person 3 builds the store adapters (default ChromaDB, second option LanceDB). You prove the pipeline works against the default: one collection per embedding model, upsert, query, delete by document.</li>
+    <li>Keep the keyword index in step with the vector store on every add, update, and delete.</li>
+    <li>Expose health and size information for the UI.</li>
+  </ul>
+  <div class="warn"><strong>Gotcha:</strong> delete and re-ingest leave orphan vectors or stale keyword entries unless both stores are updated together. Delete by document ID and version, then verify counts match.</div>
+</section>
+
+<section id="s8">
+  <h2>8. Hybrid Information Retrieval <a class="back-top" href="#top">↑ top</a></h2>
+  <p><span class="tag">Module</span> Combine meaning-based and keyword-based search.</p>
+  <ul>
+    <li>Run vector search and keyword search for each query.</li>
+    <li>Merge the two ranked lists with a fusion method such as reciprocal rank fusion.</li>
+    <li>Support filters (specific documents, versions).</li>
+    <li>Return candidates with scores and the source metadata the citations need.</li>
+  </ul>
+  <div class="warn"><strong>Gotcha:</strong> vector and keyword scores are on different scales, so do not add them directly. Fuse by rank, not by raw score.</div>
+</section>
+
+<section id="s9">
+  <h2>9. Reranking <a class="back-top" href="#top">↑ top</a></h2>
+  <p><span class="tag">Module</span> Spend extra compute only on the best candidates.</p>
+  <ul>
+    <li>Rerank the fused top 20-30 with the reranker Person 3 provides (local model or API), then keep the top few.</li>
+    <li>Make reranking optional and configurable (candidate count).</li>
+    <li>Measure the gain: recall and ranking quality with and without reranking on the eval set.</li>
+  </ul>
+  <div class="warn"><strong>Gotcha:</strong> reranking on CPU adds noticeable latency. Cap the candidate count and report the timing to the trace view.</div>
+</section>
+
+<section id="s10">
+  <h2>10. Retrieval Sufficiency Checking <a class="back-top" href="#top">↑ top</a></h2>
+  <p><span class="tag">Module</span> Tell the agent whether the retrieved passages can actually answer the question.</p>
+  <ul>
+    <li>Produce a verdict: enough or not enough, with a score and a short reason.</li>
+    <li>Start with simple signals (top score, score gap, coverage of query terms), then add a model-based check only if needed.</li>
+    <li>Calibrate the threshold on answerable and unanswerable eval questions.</li>
+    <li>Return the verdict with every retrieval so the refusal gate can use it.</li>
+  </ul>
+  <div class="warn"><strong>Gotcha:</strong> a threshold set on a few examples will over-refuse or under-refuse on real documents. Report both error types, not only accuracy.</div>
+</section>
+
+<section id="s11">
+  <h2>11. Duplicate Detection and Versioning <a class="back-top" href="#top">↑ top</a></h2>
+  <p><span class="tag">Module</span> Never store the same knowledge twice, and keep track of document versions.</p>
+  <ul>
+    <li>Exact check: hash the file content. Same hash means skip and tell the user.</li>
+    <li>Near-duplicate check: compare chunk-level similarity and flag documents that mostly overlap.</li>
+    <li>Treat an updated version of the same document as a new version, not a duplicate, and pass old and new version IDs onward so the lineage graph can flag affected answers.</li>
+  </ul>
+  <div class="warn"><strong>Gotcha:</strong> a renamed file is still a duplicate and an edited file is not. Compare content, never file names.</div>
+</section>
+
+<section id="s12">
+  <h2>12. Scope: Included and Deferred <a class="back-top" href="#top">↑ top</a></h2>
+  <table>
+    <tr><th>Included (core, must ship)</th><th>Deferred (only if time remains)</th></tr>
+    <tr><td>Automatic ingestion: parse, chunk, embed, store</td><td>MCP tools and skills</td></tr>
+    <tr><td>Agentic RAG: query rewrite, hybrid search, rerank, sufficiency check, citations</td><td>Plan mode and agent mode</td></tr>
+    <tr><td>Grounded prompt, refusal gate, optional grounding check</td><td>Context compaction, KV cache, long-term memory</td></tr>
+    <tr><td>Bring-your-own chat and embedding providers (plus reranker and vector DB adapters), free built-in embedding model</td><td>GraphRAG and contextual retrieval</td></tr>
+    <tr><td>Desktop app (.exe) with chat, documents, settings</td><td>Permission prompts, runtime guardrails, prompt-injection scanner</td></tr>
+    <tr><td>Evidence Lineage Graph (flags answers affected by a changed document)</td><td>OpenTelemetry export and trajectory evals</td></tr>
+    <tr><td>Simple trace view and a small eval (20-30 questions)</td><td></td></tr>
+    <tr><td><strong>Hardware profiler</strong> with recommended setup and one-click presets</td><td></td></tr>
+    <tr><td><strong>Prompt editor</strong> with guardrails and version history</td><td></td></tr>
+  </table>
+  <h3>Deferred items in your area</h3>
+  <ul>
+    <li>GraphRAG next to vector search.</li>
+    <li>Contextual retrieval (a model-written context line per chunk).</li>
+    <li>A hook for the prompt-injection scanner before chunking.</li>
+    <li>A cache for repeated queries.</li>
+  </ul>
+  <p>Build the hybrid retrieval, reranking, and sufficiency check first. These deferred items only start after the core passes its tests.</p>
+</section>
+
+<section id="s13">
+  <h2>13. Technical Skills and Technologies <a class="back-top" href="#top">↑ top</a></h2>
+  <table>
+    <tr><th>Area</th><th>Tool or skill</th><th>Used for</th></tr>
+    <tr><td>Language</td><td>Python</td><td>whole pipeline (custom, no LlamaIndex engine)</td></tr>
+    <tr><td>Parsing</td><td>Docling, with a lighter fallback parser</td><td>structured extraction</td></tr>
+    <tr><td>Embeddings</td><td>small built-in local model (candidate: bge-small or MiniLM; confirm with team)</td><td>vectors</td></tr>
+    <tr><td>Vector store</td><td>ChromaDB default behind Person 3's adapter</td><td>similarity search</td></tr>
+    <tr><td>Keyword search</td><td>BM25 or SQLite full-text search</td><td>exact-term matching</td></tr>
+    <tr><td>Reranking</td><td>cross-encoder or provider reranker (Person 3)</td><td>precision</td></tr>
+    <tr><td>Evaluation</td><td>recall@k, MRR, latency</td><td>tuning and proof</td></tr>
+    <tr><td>Process</td><td>Git, Linear</td><td>commits and task tracking</td></tr>
+  </table>
+</section>
+
+<section id="s14">
+  <h2>14. Detailed Task Allocation <a class="back-top" href="#top">↑ top</a></h2>
+  <table>
+    <tr><th>ID</th><th>Task</th><th>Done when</th></tr>
+    <tr><td>R1</td><td>Agree interfaces and IDs with team</td><td>contract in section 16 signed off</td></tr>
+    <tr><td>R2</td><td>Parser with Docling and status events</td><td>sample PDF, DOCX, TXT parse correctly</td></tr>
+    <tr><td>R3</td><td>Cleaning and structure-aware chunker</td><td>chunks carry page, offsets, heading path</td></tr>
+    <tr><td>R4</td><td>Duplicate detection and versioning</td><td>exact, near, and new-version cases behave correctly</td></tr>
+    <tr><td>R5</td><td>Embedding interface and built-in local model</td><td>local model produces vectors; Person 3's providers plug in and switching works</td></tr>
+    <tr><td>R6</td><td>Store use and keyword index</td><td>add, query, delete stay in sync</td></tr>
+    <tr><td>R7</td><td>Hybrid retrieval with fusion</td><td>returns ranked chunks with metadata</td></tr>
+    <tr><td>R8</td><td>Reranking</td><td>measured gain and latency recorded</td></tr>
+    <tr><td>R9</td><td>Sufficiency checker</td><td>calibrated on eval questions</td></tr>
+    <tr><td>R10</td><td>Tests, eval run, documentation, handoff</td><td>section 17 checklist complete</td></tr>
+    <tr><td>R11</td><td>Deferred: contextual retrieval, GraphRAG</td><td>only after R1-R10 are Done</td></tr>
+  </table>
+</section>
+
+<section id="s15">
+  <h2>15. Expected Deliverables <a class="back-top" href="#top">↑ top</a></h2>
+  <ul>
+    <li>Ingestion pipeline that runs automatically when a document is added.</li>
+    <li>Embedding interface and the built-in local embedding model.</li>
+    <li>Working default vector store use and the keyword index.</li>
+    <li>Retrieval function: hybrid search, reranking, sufficiency verdict.</li>
+    <li>Test set results and a short retrieval quality report.</li>
+    <li>Module README, interface notes, and the filled Report Handoff.</li>
+  </ul>
+</section>
+
+<section id="s16">
+  <h2>16. Dependencies and Team Collaboration <a class="back-top" href="#top">↑ top</a></h2>
+  <table>
+    <tr><th>You need</th><th>From</th></tr>
+    <tr><td>Fake providers early, then the real vector DB adapter, reranker, and external embedding providers</td><td>Person 3</td></tr>
+    <tr><td>UI hooks to call ingest and show progress</td><td>Person 4</td></tr>
+    <tr><td>Eval questions (20-30) and runner</td><td>Person 4</td></tr>
+    <tr><td>Agreement on how retrieval results are used and what the verdict means</td><td>Person 2</td></tr>
+  </table>
+  <h3>Integration contract (agree on day one)</h3>
+  <p>Ingestion progress event, sent to the app:</p>
+  <pre>{ "doc_id": "d_12", "doc_version": 2, "status": "parsing|chunking|embedding|stored|duplicate|failed",
+  "chunks": 148, "message": "human-readable detail or error" }</pre>
+  <p>Retrieval request and response, used by the agent core:</p>
+  <pre>request:  { "query": "...", "top_k": 5, "filters": { "doc_ids": ["d_12"] } }
+response: { "chunks": [ { "chunk_id": "c_880", "doc_id": "d_12", "doc_version": 2,
+                          "text": "...", "score": 0.82,
+                          "source": { "file": "a.pdf", "page": 4, "start": 120, "end": 640 } } ],
+            "sufficiency": { "enough": true, "score": 0.74, "reason": "..." } }</pre>
+  <div class="callout">The lineage graph depends on <code>chunk_id</code>, <code>doc_id</code>, <code>doc_version</code>, and offsets. Never change their meaning without telling Person 4.</div>
+</section>
+
+<section id="s17">
+  <h2>17. Testing and Validation Responsibilities <a class="back-top" href="#top">↑ top</a></h2>
+  <ul class="check">
+    <li>Sample set ingests cleanly: text PDF, scanned PDF, DOCX, a table-heavy file, a corrupted file.</li>
+    <li>Same file added twice is skipped; edited file becomes a new version.</li>
+    <li>Switching embedding provider does not mix vectors of different models.</li>
+    <li>Delete a document: vector store and keyword index both drop it.</li>
+    <li>Retrieval recall@5 measured on the 20-30 eval questions, with and without reranking.</li>
+    <li>Sufficiency verdict tested on answerable and unanswerable questions.</li>
+    <li>Latency recorded for ingest per page and retrieval per query on a normal laptop.</li>
+  </ul>
+</section>
+
+<section id="s18">
+  <h2>18. Documentation Responsibilities <a class="back-top" href="#top">↑ top</a></h2>
+  <ul>
+    <li>Module README: what it does, how to run it, configuration options.</li>
+    <li>Interface notes, so teammates can swap an embedder or store.</li>
+    <li>Decision log: chunk size, fusion method, thresholds, and why.</li>
+  </ul>
+  <h3>Report Handoff (send to whoever compiles the final report)</h3>
+  <table>
+    <tr><th>Item</th><th>Fill in</th></tr>
+    <tr><td>What I built</td><td></td></tr>
+    <tr><td>Tech used</td><td></td></tr>
+    <tr><td>Problems hit and fixes</td><td></td></tr>
+    <tr><td>One screenshot or result table</td><td></td></tr>
+    <tr><td>What I would improve</td><td></td></tr>
+  </table>
+</section>
+
+<section id="s19">
+  <h2>19. Linear Task Tracking and Accountability <a class="back-top" href="#top">↑ top</a></h2>
+  <ul>
+    <li>One Linear issue per task ID (R1-R10), with the "done when" text copied in.</li>
+    <li>States: Backlog, In Progress, In Review, Done. Move an issue only when its state is true.</li>
+    <li>Done means: acceptance met, tests passing, README updated, committed to Git.</li>
+    <li>If blocked, mark the issue and name the blocking person in the comment the same day.</li>
+    <li>Post a short progress comment on each active issue at every team check-in.</li>
+  </ul>
+</section>
+
+<section id="s20">
+  <h2>20. Expected Outcomes <a class="back-top" href="#top">↑ top</a></h2>
+  <ul>
+    <li>A user adds a document and can ask questions about it with no manual indexing.</li>
+    <li>Retrieval returns relevant, citable passages and says honestly when it cannot find enough.</li>
+    <li>Embedding model and vector store can be swapped without changing the rest of the app.</li>
+    <li>Measured retrieval quality you can show in the report and demo.</li>
+  </ul>
+</section>
+
+<section id="s21">
+  <h2>21. Viva Prep Prompt <a class="back-top" href="#top">↑ top</a></h2>
+  <p>Paste this into an LLM, then fill the slot:</p>
+  <pre>You are a strict examiner for a RAG project viva. I built the ingestion and retrieval pipeline
+(Docling parsing, chunking, duplicate detection, pluggable embeddings with a built-in model,
+keyword index, hybrid search, reranking, sufficiency checking). Ask me 10 questions one at a
+time, wait for my answer, then critique it. Include: questions on my own design decisions; at
+least 2 "why didn't you just use X" trick questions (for example a ready-made framework, or
+vector-only search); and 1 question testing whether I understand the other layers (agent core,
+grounding, UI). My code and decisions: [PASTE YOUR CODE / DECISIONS HERE]</pre>
+</section>
+
+</div>
+<footer>RAGharness — Person 1 Build Guide (scaled-down scope)</footer>
+</body>
+</html>
