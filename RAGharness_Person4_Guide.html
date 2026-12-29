@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="cobalt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAGharness — Person 4 Guide: App Architect &amp; Integration Lead</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#fdf9ec;--card:#fffdf6;--card-alt:#f8f1d9;--accent-light:#dde9f6;--border:#e8dfbf;--accent:#2f66a8;--accent-dark:#1d4271;--warn:#b08a2e;--warn-bg:#faf0cf;--text:#2a2b2e;--code-bg:#1f2a3a;--code-text:#e6edf5;--muted:#8a8672}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'DM Sans','Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.65}
+  header{background:var(--accent);color:#fffdf6;padding:44px 24px 32px;text-align:center}
+  header h1{margin:0 0 8px;font-size:2rem;font-weight:400;font-family:'DM Serif Display',Georgia,serif}
+  header p{margin:0;opacity:.9}
+  .container{max-width:900px;margin:0 auto;padding:28px 20px 70px}
+  nav.toc{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:18px 24px;margin-bottom:28px}
+  nav.toc h2{margin:0 0 6px;font-size:1.2rem;font-weight:400;font-family:'DM Serif Display',Georgia,serif;color:var(--accent)}
+  nav.toc ol{columns:2;padding-left:26px;margin:0;font-size:.9rem}
+  nav.toc a{color:var(--text);text-decoration:none}
+  nav.toc a:hover{color:var(--accent);text-decoration:underline}
+  section{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:22px 30px;margin-bottom:20px}
+  h2{color:var(--accent);border-bottom:2px solid var(--accent-light);padding-bottom:6px;font-size:1.4rem;font-weight:400;font-family:'DM Serif Display',Georgia,serif;margin-top:0}
+  h3{color:var(--accent-dark);margin:14px 0 6px;font-size:1rem}
+  .tag{display:inline-block;background:var(--accent);color:#fffdf6;border-radius:4px;padding:1px 9px;font-size:.78rem;font-weight:700;margin-right:6px}
+  pre{background:var(--code-bg);color:var(--code-text);padding:14px 16px;border-radius:6px;overflow-x:auto;font-size:.83rem;line-height:1.5}
+  code{font-family:Consolas,Monaco,monospace}
+  p code,li code,td code{background:var(--card-alt);color:var(--accent-dark);padding:1px 5px;border-radius:3px;font-size:.88em}
+  .callout{background:var(--accent-light);border-left:4px solid var(--accent);padding:10px 16px;border-radius:4px;margin:14px 0}
+  .warn{background:var(--warn-bg);border-left:4px solid var(--warn);padding:10px 16px;border-radius:4px;margin:14px 0}
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.9rem}
+  th,td{border:1px solid var(--border);padding:7px 11px;text-align:left;vertical-align:top}
+  th{background:var(--accent-light);color:var(--accent-dark)}
+  .check{padding-left:0}.check li{list-style:none;position:relative;padding-left:22px;margin-bottom:5px}
+  .check li::before{content:'☐';position:absolute;left:0;color:var(--accent)}
+  a.back-top{font-size:.78rem;float:right;color:var(--accent);text-decoration:none;font-family:'DM Sans',sans-serif}
+  footer{text-align:center;padding:22px;color:var(--muted);font-size:.85rem}
+  @media(max-width:640px){nav.toc ol{columns:1}section{padding:18px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Person 4 — App Architect &amp; Integration Lead</h1>
+  <p>RAGharness build guide (scaled-down scope): the desktop app, the glue between everyone's work, and the proof that it works</p>
+</header>
+<div class="container">
+
+<nav class="toc" id="top">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#s1">Role Overview</a></li>
+    <li><a href="#s2">Project Responsibilities</a></li>
+    <li><a href="#s3">Module Ownership</a></li>
+    <li><a href="#s4">Application Architecture and AppService</a></li>
+    <li><a href="#s5">Desktop Interface Design</a></li>
+    <li><a href="#s6">Settings Screens: Providers, Hardware and Prompt Editor</a></li>
+    <li><a href="#s7">Trace View</a></li>
+    <li><a href="#s8">Evidence Panel and Evidence Lineage Graph</a></li>
+    <li><a href="#s9">Evaluation Set, Metrics and Reports</a></li>
+    <li><a href="#s10">System Integration, Testing and QA</a></li>
+    <li><a href="#s11">Packaging and Release</a></li>
+    <li><a href="#s12">GitHub, Linear and Team Coordination</a></li>
+    <li><a href="#s13">Scope: Included and Deferred</a></li>
+    <li><a href="#s14">Technical Skills and Technologies</a></li>
+    <li><a href="#s15">Detailed Task Allocation</a></li>
+    <li><a href="#s16">Expected Deliverables</a></li>
+    <li><a href="#s17">Dependencies and Team Collaboration</a></li>
+    <li><a href="#s18">Testing and Validation Responsibilities</a></li>
+    <li><a href="#s19">Documentation Responsibilities</a></li>
+    <li><a href="#s20">Linear Task Tracking and Accountability</a></li>
+    <li><a href="#s21">Expected Outcomes</a></li>
+    <li><a href="#s22">Viva Prep Prompt</a></li>
+  </ol>
+</nav>
+
+<section id="s1">
+  <h2>1. Role Overview <a class="back-top" href="#top">↑ top</a></h2>
+  <p><strong>The problem:</strong> three people build three engines. Without a lead who owns the architecture, the screen people actually use, and the proof, the engines never become a product.</p>
+  <p><strong>Your job:</strong> you design how the pieces connect, build the desktop app and its single service layer (AppService), show the evidence and lineage behind every answer, run the evaluation that proves quality, package the exe, and keep the whole team integrated and on schedule.</p>
+  <pre>User → [DESKTOP APP: chat · documents · evidence panel · lineage graph · trace view ·
+          settings (providers, hardware, prompt editor)]                    ← YOU
+              ↓ calls and events
+        [AppService facade]                                                 ← YOU
+        ↓            ↓                     ↓
+  Pipeline (P1)  Agent core (P2)   Providers &amp; hardware (P3)
+              ↓
+  [Eval runner · reports · PyInstaller exe · GitHub · Linear]               ← YOU</pre>
+  <div class="callout"><strong>Why it matters:</strong> the teacher sees the app, the evidence panel, and the evaluation results. They do not see the modules. Integration and measurement are what turn separate parts into a project.</div>
+  <div class="callout"><strong>Scaled-down scope:</strong> the team is building the core plus the hardware profiler and the prompt editor. Anything marked <em>Deferred</em> in this guide is built only if time remains.</div>
+</section>
+
+<section id="s2">
+  <h2>2. Project Responsibilities <a class="back-top" href="#top">↑ top</a></h2>
+  <h3>You own end to end</h3>
+  <ul>
+    <li>Overall architecture, module boundaries, and the shared contracts (data shapes and event types).</li>
+    <li>The AppService facade: the only thing the screens talk to.</li>
+    <li>The desktop app: chat, documents, evidence panel, lineage graph, trace view, and the settings screens (providers and presets, hardware profile, prompt editor).</li>
+    <li>The lineage store and the logic that flags answers affected by a changed document.</li>
+    <li>Evaluation: question set, metrics, runner, and results tables.</li>
+    <li>Packaging the exe, the GitHub repository, integration builds, final testing, and release coordination.</li>
+  </ul>
+  <h3>You do NOT own</h3>
+  <ul>
+    <li>Parsing, chunking, embeddings, retrieval (Person 1).</li>
+    <li>Agent loop, prompts and prompt rules, refusal gate, grounding check, lineage recording at answer time (Person 2).</li>
+    <li>Provider connections, hardware detection, presets and config logic (Person 3). You build the screens that use them.</li>
+  </ul>
+</section>
+
+<section id="s3">
+  <h2>3. Module Ownership <a class="back-top" href="#top">↑ top</a></h2>
+  <table>
+    <tr><th>Module</th><th>Input</th><th>Output</th></tr>
+    <tr><td>Contracts (schemas and events)</td><td>team agreement</td><td>shared data shapes and event types</td></tr>
+    <tr><td>AppService</td><td>UI actions</td><td>calls into pipeline, agent, providers</td></tr>
+    <tr><td>Desktop app</td><td>AppService events</td><td>screens</td></tr>
+    <tr><td>Lineage store and staleness logic</td><td>lineage records and document events</td><td>graph, "may be affected" list</td></tr>
+    <tr><td>Trace view</td><td>events</td><td>timeline of each run</td></tr>
+    <tr><td>Evaluation runner</td><td>question set, system under test</td><td>metrics and tables</td></tr>
+    <tr><td>Packaging</td><td>repository</td><td>installable exe</td></tr>
+  </table>
+</section>
+
+<section id="s4">
+  <h2>4. Application Architecture and AppService <a class="back-top" href="#top">↑ top</a></h2>
+  <p><span class="tag">Module</span> One local program with a clean seam between screens and logic.</p>
+  <ul>
+    <li>The screens never call pipeline, agent, or provider code directly. They call AppService methods and listen to events.</li>
+    <li>AppService methods (draft): add_source, list_sources, delete_source, ask, cancel, list_lineage, find_affected_answers, list_prompts, validate_prompt, test_prompt, save_prompt, get_hardware_profile, get_recommendation, apply_recommended_setup, list_providers, save_provider, test_provider, run_eval.</li>
+    <li>Every long task (ingest, answer, eval) runs in a background worker and reports progress through events, so the window never freezes.</li>
+    <li>Draw the architecture diagram in week 1 and keep it current. Teammates code against it.</li>
+  </ul>
+  <div class="warn"><strong>Gotcha:</strong> if a screen imports a module directly, the clean separation is gone and you can no longer test the logic without the UI. Enforce the rule in code review.</div>
+</section>
+
+<section id="s5">
+  <h2>5. Desktop Interface Design <a class="back-top" href="#top">↑ top</a></h2>
+  <p><span class="tag">Module</span> A minimal, desktop-native interface in the style of familiar chat tools.</p>
+  <ul>
+    <li>Design the screens in FigCraft first and agree the layout with the team before coding.</li>
+    <li>Screens: Chat (answers with citations and a grounding badge), Documents (add source, progress, status), Evidence (claims and passages), Lineage (stale-answer list and graph), Trace, Settings.</li>
+    <li>Left sidebar for navigation, a centered chat column, and an optional right panel for evidence.</li>
+    <li>Light and dark themes through a single style sheet; keep colors neutral with one accent.</li>
+    <li>Handle empty, loading, error, and refusal states for every screen.</li>
+  </ul>
+  <div class="warn"><strong>Gotcha:</strong> a refused answer must look like a normal, clear result ("not found in your documents"), not like an error.</div>
+</section>
+
+<section id="s6">
+  <h2>6. Settings Screens: Providers, Hardware and Prompt Editor <a class="back-top" href="#top">↑ top</a></h2>
+  <p><span class="tag">Module</span> Three settings screens that sit on top of Person 3's and Person 2's logic.</p>
+  <h3>Providers and presets</h3>
+  <ul>
+    <li>List and edit saved providers (chat, embedding, reranker, vector DB) with a Test connection button and a masked key field.</li>
+    <li>Show the recommended setup card with a single <strong>Apply recommended setup</strong> button.</li>
+  </ul>
+  <h3>Hardware profile</h3>
+  <ul>
+    <li>Show the detected CPU, RAM, GPU, disk, and the tier with the reasons for each recommendation.</li>
+    <li>Show live memory and CPU use during ingestion if Person 3 supplies it.</li>
+  </ul>
+  <h3>Prompt editor</h3>
+  <ul>
+    <li>List prompts with their versions; duplicate a built-in prompt and edit the copy.</li>
+    <li>Show the locked block as read-only and the editable part in a text editor with variable chips for <code>{context}</code> and <code>{question}</code>.</li>
+    <li>Buttons: Validate, Test on a sample question (shows answer, grounding score, token count), Save as new version, Set default, Reset to default.</li>
+    <li>Show validation errors from Person 2's API inline, and never allow saving an invalid prompt.</li>
+  </ul>
+  <div class="warn"><strong>Gotcha:</strong> the screens contain no rules. All validation and defaults live in Person 2's and Person 3's code, so the screens only display and send.</div>
+</section>
+
+<section id="s7">
+  <h2>7. Trace View <a class="back-top" href="#top">↑ top</a></h2>
+  <p><span class="tag">Module</span> A simple, readable record of what happened during a question.</p>
+  <ul>
+    <li>Consume the same events the chat screen receives and store them per run.</li>
+    <li>Show a step-by-step timeline: query rewrite, retrieval, rerank, refusal gate decision, model call, grounding check.</li>
+    <li>Show time and token counts per step and the prompt id and version used.</li>
+    <li>Keep it simple. An export to external tracing tools is deferred.</li>
+  </ul>
+</section>
+
+<section id="s8">
+  <h2>8. Evidence Panel and Evidence Lineage Graph <a class="back-top" href="#top">↑ top</a></h2>
+  <p><span class="tag">Module</span> Show exactly where each part of an answer came from, and warn when a source has changed.</p>
+  <h3>Evidence panel (per answer)</h3>
+  <ul>
+    <li>Each claim with its grounding label (supported, partial, unsupported) and the passage that supports it.</li>
+    <li>Document name, version, and page, with a link to open the source file.</li>
+  </ul>
+  <h3>Lineage store and staleness</h3>
+  <ul>
+    <li>Store in SQLite: documents, versions, passages (chunks), questions, answers, claims, and the links between them.</li>
+    <li>Receive records from Person 2 at answer time and chunk and version data from Person 1's ingestion events.</li>
+    <li>When a document is added again with changes, compare old and new versions passage by passage using text hashes.</li>
+    <li>One query finds every claim and answer that depended on a changed or removed passage and marks it <em>possibly affected</em>.</li>
+    <li>UI: a banner after a document update ("3 earlier answers may be affected") with a list and a Re-ask and compare button.</li>
+  </ul>
+  <div class="warn"><strong>Gotcha:</strong> say "may be affected", never "wrong": the system knows the evidence changed, not that the answer is incorrect. Chunk boundaries must stay stable for unchanged text, or every edit will flag too many answers. Agree this with Person 1.</div>
+</section>
+
+<section id="s9">
+  <h2>9. Evaluation Set, Metrics and Reports <a class="back-top" href="#top">↑ top</a></h2>
+  <p><span class="tag">Module</span> Turn "it seems good" into numbers.</p>
+  <ul>
+    <li>Build 20-30 questions over your own documents: simple lookups, multi-part questions, and unanswerable ones. For each, store the expected facts and the expected source passage.</li>
+    <li>Metrics: retrieval hit rate, answer correctness, citation accuracy, correct-refusal and false-refusal rates, grounding score, latency, token cost, and lineage detection (share of truly affected answers flagged, and false flags after a controlled document edit).</li>
+    <li>Experiments to report: plain RAG vs agentic RAG vs agentic RAG with the grounding check; prompt variants; with and without reranking; built-in vs a paid embedding model (if available).</li>
+    <li>Runner: one command or button runs all questions and writes a results table plus a short report.</li>
+    <li>Use code checks first, a model as judge only for meaning, and a small hand-labelled sample to check the judge.</li>
+  </ul>
+  <div class="warn"><strong>Gotcha:</strong> an eval set written after tuning is useless. Fix the questions early, do not tune on all of them, and keep a few unseen for the final report.</div>
+</section>
+
+<section id="s10">
+  <h2>10. System Integration, Testing and QA <a class="back-top" href="#top">↑ top</a></h2>
+  <p><span class="tag">Module</span> Make sure the parts work together, not just alone.</p>
+  <ul>
+    <li>Run a weekly integration build: a fresh checkout builds, starts, and completes the end-to-end flow (add document, ask, see evidence, edit document, see affected answers).</li>
+    <li>Use the fake providers to test the whole app without keys.</li>
+    <li>Keep an end-to-end checklist and run it before every release candidate.</li>
+    <li>Test failure paths: no internet, wrong key, corrupted file, cancelled run, low-memory machine.</li>
+  </ul>
+</section>
+
+<section id="s11">
+  <h2>11. Packaging and Release <a class="back-top" href="#top">↑ top</a></h2>
+  <p><span class="tag">Module</span> Get a working installable exe onto someone else's computer.</p>
+  <ul>
+    <li>Build a hello-world exe in week 1 to prove the toolchain, then rebuild every week.</li>
+    <li>Decide early what is bundled and what downloads on first run (embedding model, Docling models).</li>
+    <li>Test every release candidate on a clean Windows machine with no Python installed.</li>
+    <li>Keep API keys and user data out of the package; store settings in the user's app data folder.</li>
+  </ul>
+  <div class="warn"><strong>Gotcha:</strong> hidden imports and large libraries break packaged builds late in the project. Antivirus tools sometimes flag new exes, so keep a zip build as a backup.</div>
+</section>
+
+<section id="s12">
+  <h2>12. GitHub, Linear and Team Coordination <a class="back-top" href="#top">↑ top</a></h2>
+  <ul>
+    <li>Repository: one repo, a folder per module, protected main branch, pull requests reviewed by someone from another module.</li>
+    <li>Add a simple dependency-rule check in CI so modules cannot import from the wrong layer.</li>
+    <li>Linear: one issue per task for every person, with states Backlog, In Progress, In Review, Done.</li>
+    <li>Run a short weekly check-in: what is Done, what is blocked, and what the next integration build needs.</li>
+    <li>Own the release checklist and the freeze: stop adding features two weeks before the deadline and spend that time on testing, evaluation, and documents.</li>
+  </ul>
+</section>
+
+<section id="s13">
+  <h2>13. Scope: Included and Deferred <a class="back-top" href="#top">↑ top</a></h2>
+  <table>
+    <tr><th>Included (core, must ship)</th><th>Deferred (only if time remains)</th></tr>
+    <tr><td>Automatic ingestion: parse, chunk, embed, store</td><td>MCP tools and skills</td></tr>
+    <tr><td>Agentic RAG: query rewrite, hybrid search, rerank, sufficiency check, citations</td><td>Plan mode and agent mode</td></tr>
+    <tr><td>Grounded prompt, refusal gate, optional grounding check</td><td>Context compaction, KV cache, long-term memory</td></tr>
+    <tr><td>Bring-your-own chat and embedding providers (plus reranker and vector DB adapters), free built-in embedding model</td><td>GraphRAG and contextual retrieval</td></tr>
+    <tr><td>Desktop app (.exe) with chat, documents, settings</td><td>Permission prompts, runtime guardrails, prompt-injection scanner</td></tr>
+    <tr><td>Evidence Lineage Graph (flags answers affected by a changed document)</td><td>OpenTelemetry export and trajectory evals</td></tr>
+    <tr><td>Simple trace view and a small eval (20-30 questions)</td><td></td></tr>
+    <tr><td><strong>Hardware profiler</strong> with recommended setup and one-click presets</td><td></td></tr>
+    <tr><td><strong>Prompt editor</strong> with guardrails and version history</td><td></td></tr>
+  </table>
+  <h3>Deferred items in your area</h3>
+  <ul>
+    <li>Screens for skills, MCP tools, and permission prompts.</li>
+    <li>OpenTelemetry export.</li>
+    <li>Trajectory evals.</li>
+    <li>A graph visualisation beyond a simple list and tree.</li>
+  </ul>
+  <p>The core app, lineage, trace, and evaluation come first.</p>
+</section>
+
+<section id="s14">
+  <h2>14. Technical Skills and Technologies <a class="back-top" href="#top">↑ top</a></h2>
+  <table>
+    <tr><th>Area</th><th>Tool or skill</th></tr>
+    <tr><td>Language and GUI</td><td>Python and a desktop GUI toolkit (candidate: PySide6, confirm with team)</td></tr>
+    <tr><td>Design</td><td>FigCraft</td></tr>
+    <tr><td>Storage</td><td>SQLite for lineage, traces, and evaluation results</td></tr>
+    <tr><td>Packaging</td><td>PyInstaller or similar; optional installer tool</td></tr>
+    <tr><td>Evaluation</td><td>custom metrics scripts, small model-as-judge helper</td></tr>
+    <tr><td>Quality</td><td>pytest, a style checker, an import-rule check</td></tr>
+    <tr><td>Process</td><td>Git, GitHub, Linear</td></tr>
+  </table>
+</section>
+
+<section id="s15">
+  <h2>15. Detailed Task Allocation <a class="back-top" href="#top">↑ top</a></h2>
+  <table>
+    <tr><th>ID</th><th>Task</th><th>Done when</th></tr>
+    <tr><td>L1</td><td>Architecture diagram, contracts, AppService method list</td><td>signed off by all</td></tr>
+    <tr><td>L2</td><td>Repository, branch rules, CI checks, Linear board</td><td>everyone can commit and track</td></tr>
+    <tr><td>L3</td><td>Hello-world exe</td><td>installs and runs on a clean machine</td></tr>
+    <tr><td>L4</td><td>FigCraft designs for all screens</td><td>team approves</td></tr>
+    <tr><td>L5</td><td>Chat and Documents screens with events</td><td>works with fake providers</td></tr>
+    <tr><td>L6</td><td>Settings screens: providers and presets, hardware, prompt editor</td><td>all calls go through AppService</td></tr>
+    <tr><td>L7</td><td>Lineage store, staleness logic, evidence panel</td><td>edited document produces correct affected list</td></tr>
+    <tr><td>L8</td><td>Trace view</td><td>timeline of a run with times and tokens</td></tr>
+    <tr><td>L9</td><td>Eval set, metrics, runner, report</td><td>one command produces results table</td></tr>
+    <tr><td>L10</td><td>Integration builds and QA checklist</td><td>weekly build passes end to end</td></tr>
+    <tr><td>L11</td><td>Final packaging, release candidate, clean-machine test</td><td>installer verified</td></tr>
+    <tr><td>L12</td><td>Architecture and technical documentation, report assembly</td><td>section 19 complete</td></tr>
+    <tr><td>L13</td><td>Deferred: OpenTelemetry export, trajectory evals, extra screens</td><td>only after L1-L12 are Done</td></tr>
+  </table>
+</section>
+
+<section id="s16">
+  <h2>16. Expected Deliverables <a class="back-top" href="#top">↑ top</a></h2>
+  <ul>
+    <li>Architecture diagram and shared contracts.</li>
+    <li>Working desktop app (exe) with chat, documents, evidence, lineage, trace, and settings.</li>
+    <li>Lineage store with working staleness detection.</li>
+    <li>Evaluation set, runner, and results tables.</li>
+    <li>Repository with CI checks, Linear board history, and release notes.</li>
+    <li>Architecture and technical documentation, and the assembled project report.</li>
+  </ul>
+</section>
+
+<section id="s17">
+  <h2>17. Dependencies and Team Collaboration <a class="back-top" href="#top">↑ top</a></h2>
+  <table>
+    <tr><th>You need</th><th>From</th></tr>
+    <tr><td>Ingestion events, stable chunk and document IDs, retrieval function</td><td>Person 1</td></tr>
+    <tr><td>Answer events, lineage records, prompt editor API</td><td>Person 2</td></tr>
+    <tr><td>Providers, hardware profile, recommendation, presets, fake providers</td><td>Person 3</td></tr>
+  </table>
+  <h3>Integration contract (you own and publish this)</h3>
+  <p>Event envelope used by every module:</p>
+  <pre>{ "run_id": "r_501", "type": "ingest.progress|retrieval.done|gate.decision|answer.token|answer.done|check.done|error",
+  "ts": "2025-01-01T12:00:00Z", "data": { } }</pre>
+  <p>Evaluation question:</p>
+  <pre>{ "id": "q_07", "question": "...", "answerable": true,
+  "expected_facts": ["..."], "expected_sources": [ { "file": "a.pdf", "page": 4 } ] }</pre>
+  <p>Every module's own data shapes (ingestion progress, retrieval result, lineage record, prompt editor API, provider config, hardware profile) are listed in Person 1, 2, and 3's guides. Keep them identical in code.</p>
+  <div class="callout">Contract changes go through you. Announce them, update the shared definition, and rebuild before merging.</div>
+</section>
+
+<section id="s18">
+  <h2>18. Testing and Validation Responsibilities <a class="back-top" href="#top">↑ top</a></h2>
+  <ul class="check">
+    <li>End-to-end flow passes on a clean machine with fake providers.</li>
+    <li>End-to-end flow passes with one real chat provider and the built-in embedding model.</li>
+    <li>Editing a document produces the correct affected-answers list (no misses on the controlled test; few false flags).</li>
+    <li>Evaluation runner reproduces the same table twice.</li>
+    <li>Prompt editor, hardware profile, and presets screens work through AppService only.</li>
+    <li>Failure paths show clear messages instead of crashing.</li>
+  </ul>
+</section>
+
+<section id="s19">
+  <h2>19. Documentation Responsibilities <a class="back-top" href="#top">↑ top</a></h2>
+  <ul>
+    <li>Architecture document with the diagram, module table, and dependency rules.</li>
+    <li>Technical documentation: setup, build, test, and release steps.</li>
+    <li>Evaluation report: method, tables, and honest limitations.</li>
+    <li>Assemble the final project report from each person's Report Handoff.</li>
+  </ul>
+  <p>Collect these from every teammate: what I built, tech used, problems and fixes, one screenshot or result table, what I would improve.</p>
+</section>
+
+<section id="s20">
+  <h2>20. Linear Task Tracking and Accountability <a class="back-top" href="#top">↑ top</a></h2>
+  <ul>
+    <li>Create the board, add the tasks of all four guides, and keep states honest.</li>
+    <li>Done means: acceptance met, tests passing, README updated, committed to Git.</li>
+    <li>Review the board at every weekly check-in and unblock the biggest blocker first.</li>
+    <li>Watch your own load: the lead role is a job by itself, so hand off screen work early if you fall behind.</li>
+  </ul>
+</section>
+
+<section id="s21">
+  <h2>21. Expected Outcomes <a class="back-top" href="#top">↑ top</a></h2>
+  <ul>
+    <li>A working desktop application that adds documents, answers with citations, refuses when unsure, and shows its evidence.</li>
+    <li>A lineage graph that tells the user when earlier answers may be outdated.</li>
+    <li>Measured results comparing plain, agentic, and grounded RAG.</li>
+    <li>A packaged exe, a clean repository, and complete documents.</li>
+  </ul>
+</section>
+
+<section id="s22">
+  <h2>22. Viva Prep Prompt <a class="back-top" href="#top">↑ top</a></h2>
+  <p>Paste this into an LLM, then fill the slot:</p>
+  <pre>You are a strict examiner for a RAG project viva. I designed the architecture and built the
+desktop app, the AppService layer, the lineage store and evidence panel, the trace view, the
+evaluation runner, the packaging, and the integration process. Ask me 10 questions one at a
+time, wait for my answer, then critique it. Include: questions on my own design decisions; at
+least 2 "why didn't you just use X" trick questions (for example a web UI, or letting screens
+call modules directly); and 1 question testing whether I understand the other layers (retrieval,
+agent core, providers). My code and decisions: [PASTE YOUR CODE / DECISIONS HERE]</pre>
+</section>
+
+</div>
+<footer>RAGharness — Person 4 Build Guide (scaled-down scope)</footer>
+</body>
+</html>
