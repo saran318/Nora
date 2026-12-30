@@ -17,7 +17,7 @@
 | **Repository** | https://github.com/saran318/Nora |
 | **Current Development Branch** | `elan` *(do not merge into `main` without approval)* |
 | **Latest Relevant Commit (Pre-Setup Base)** | `90380ef` (`docs: add RAGharness_Project_Report.pdf`) |
-| **GitHub Project Board** | **BLOCKED / Not Created via API** — Desired name: `Nora — Development Tracker` (`createProjectV2` returned `FORBIDDEN: Resource not accessible by integration`). Create/link manually in GitHub UI, then update this URL. |
+| **GitHub Project Board** | https://github.com/users/saran318/projects/1 *(linked to `saran318/Nora` — API confirms `totalCount: 1`; Board view: https://github.com/users/saran318/projects/1/views/1. Internal board configuration — statuses, Table view, `@Elanchezhiyan01` Write access, and `#1–#10` item statuses — is `UNVERIFIED` via API due to `Resource not accessible by integration`.)* |
 | **Collaborator Access** | `@Elanchezhiyan01` verified as repository collaborator with `write` permissions (`pull`, `push`, `triage`; no `maintain`/`admin`) |
 
 ### Out of Scope for Person 1 (Do Not Modify)
@@ -53,6 +53,7 @@ Allowed states: `Backlog` · `Ready` · `In Progress` · `In Review` · `Blocked
 
 - Documentation and grounding baseline committed on `main` (and branched to `elan`) at `90380ef`: `project.md`, `ARCHITECTURE.md`, `CONTRACTS.md`, `DECISIONS.md`, `RAGharness_Person1–4_Guide.html`, `RAGharness_Project_Report.pdf`.
 - Person 1 GitHub collaboration setup completed for repository labels (`person-1`, `rag-pipeline`), `R1–R10` issues ([#1](https://github.com/saran318/Nora/issues/1)–[#10](https://github.com/saran318/Nora/issues/10)) assigned to `@Elanchezhiyan01`, and this state file on branch `elan`.
+- GitHub Project created and linked to `saran318/Nora`: https://github.com/users/saran318/projects/1 (internal config `UNVERIFIED` via API).
 - **Implementation completed:** None yet (planning phase only).
 
 ---
@@ -68,7 +69,7 @@ Allowed states: `Backlog` · `Ready` · `In Progress` · `In Review` · `Blocked
 - Finalize `R1` contract sign-off and record open Day-1 decisions with the team.
 - Implement and verify `R2`–`R9` pipeline modules against shared interfaces (starting with fakes from P3 or local stubs where appropriate).
 - Execute the full §17 validation checklist, measure `recall@5`, MRR, sufficiency error rates, and ingest/retrieval latency, and complete module README, interface notes, decision log, and Report Handoff (`R10`).
-- **GitHub Project setup (manual action required):** Create `Nora — Development Tracker`, link to `saran318/Nora`, add statuses (`Backlog`, `Ready`, `In Progress`, `In Review`, `Blocked`, `Done`), create `Board` and `Table` views, grant `@Elanchezhiyan01` `Write` access (non-admin), and add issues `#1`–`#10`.
+- **GitHub Project verification (`UNVERIFIED` via API):** Confirm in https://github.com/users/saran318/projects/1 that the 6 statuses (`Backlog`, `Ready`, `In Progress`, `In Review`, `Blocked`, `Done`), `Board` + `Table` views, `@Elanchezhiyan01` `Write` access (non-admin), and issues `#1`–`#10` (`#1` → `In Progress`, `#2–#10` → `Backlog`) are configured.
 
 ---
 
@@ -145,8 +146,8 @@ Allowed states: `Backlog` · `Ready` · `In Progress` · `In Review` · `Blocked
 
 ## 10. Blockers and Dependencies
 
-### Setup Blocker
-- **GitHub Project creation blocked by integration permissions:** Calling GraphQL `createProjectV2` for `Nora — Development Tracker` failed with `FORBIDDEN: Resource not accessible by integration`. The connected GitHub App token cannot read/create user-level ProjectsV2. Manual setup in the GitHub UI (or updated GitHub App permissions) is required before issues `#1`–`#10` can be tracked on the Project board.
+### Setup Limitation (API)
+- **GitHub Project API access restricted:** The project https://github.com/users/saran318/projects/1 is created and linked to `saran318/Nora` (`repository.projectsV2.totalCount: 1`), but the connected GitHub App token cannot read or modify its internal fields/items (`FORBIDDEN: Resource not accessible by integration`). Board status updates must be performed in the GitHub UI (or using a token/app with user-level Projects (v2) permissions).
 
 ### Technical & Cross-Team Dependencies (`RAGharness_Person1_Guide.html` §16)
 | Dependency | Needed From | Impacted Tasks | Status |
@@ -228,7 +229,7 @@ Elan's coding agent must execute this protocol after each meaningful development
 
 ## 14. Next Development Actions
 
-1. **Complete manual GitHub Project setup** (`Nora — Development Tracker`): link to `saran318/Nora`, add statuses (`Backlog`, `Ready`, `In Progress`, `In Review`, `Blocked`, `Done`), create `Board` and `Table` views, grant `@Elanchezhiyan01` `Write` access (non-admin), add issues `#1`–`#10`, and set `R1` to `In Progress` and `R2–R10` to `Backlog`. Update Section 1 with the Project URL.
+1. **Verify GitHub Project configuration** at https://github.com/users/saran318/projects/1 (confirm 6 statuses: `Backlog`, `Ready`, `In Progress`, `In Review`, `Blocked`, `Done`; `Board` + `Table` views; `@Elanchezhiyan01` `Write` access non-admin; issues `#1`–`#10` added with `R1` → `In Progress` and `R2–R10` → `Backlog`).
 2. **Resolve `R1` ([#1](https://github.com/saran318/Nora/issues/1)):** Sign off `CONTRACTS.md` v0.1 with P2, P3, and P4, and resolve open decisions `D-02`, `D-03`, `D-08`, `D-09`, `D-10`, and `D-11`.
 3. **Confirm repo folder layout & Python setup (`D-11`)** with Person 4 before creating code files.
 4. **Begin `R2` ([#2](https://github.com/saran318/Nora/issues/2)) and `R5` ([#5](https://github.com/saran318/Nora/issues/5))** once `R1` and `D-09`/`D-10`/`D-11` are agreed.
@@ -240,4 +241,5 @@ Elan's coding agent must execute this protocol after each meaningful development
 | Date (UTC) | Branch / Commit | Summary |
 |---|---|---|
 | `2026-12-29` | `main`, `elan` @ `90380ef` | Planning baseline complete (`project.md`, `ARCHITECTURE.md`, `CONTRACTS.md`, `DECISIONS.md`, P1–P4 HTML guides, project report PDF). No code yet. |
-| `2026-12-30` | `elan` *(this commit)* | Initialized `PROJECT_STATE_P1.md`; created labels (`person-1`, `rag-pipeline`) and issues `#1`–`#10` (`R1–R10`) assigned to `@Elanchezhiyan01`. GitHub Project creation blocked by integration permissions (`createProjectV2` `FORBIDDEN`). |
+| `2026-12-30` | `elan` @ `87e36b8` | Initialized `PROJECT_STATE_P1.md`; created labels (`person-1`, `rag-pipeline`) and issues `#1`–`#10` (`R1–R10`) assigned to `@Elanchezhiyan01`. GitHub Project creation blocked by integration permissions (`createProjectV2` `FORBIDDEN`). |
+| `2026-12-30` | `elan` *(this commit)* | Recorded user-created GitHub Project URL (https://github.com/users/saran318/projects/1, linked to `saran318/Nora` confirmed via `repository.projectsV2.totalCount: 1`); internal board config marked `UNVERIFIED` via API. |
